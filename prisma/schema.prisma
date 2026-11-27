@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  GROOMER
+}
+
+// Strict workflow: BOOKED -> CHECKED_IN -> GROOMING -> READY_FOR_PICKUP -> COMPLETED (CANCELLED from BOOKED/CHECKED_IN)
+enum BookingStatus {
+  BOOKED
+  CHECKED_IN
+  GROOMING
+  READY_FOR_PICKUP
+  COMPLETED
+  CANCELLED
+}
+
+enum PetSize {
+  SMALL
+  MEDIUM
+  LARGE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(GROOMER)
+  groomer       Groomer?
+  createdAt    DateTime @default(now())
+}
+
+model Service {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  nameEn      String
+  nameNl      String
+  nameFr      String
+  descEn      String
+  descNl      String
+  descFr      String
+  durationMin Int
+  priceSmallCents  Int
+  priceMediumCents Int
+  priceLargeCents  Int
+  requiredSkill String  @default("dog") // species skill: "dog" or "cat"
+  active      Boolean   @default(true)
+  bookings    Booking[]
+}
+
+model Groomer {
+  id        String      @id @default(cuid())
+  slug      String      @unique
+  name      String
+  bioEn     String
+  bioNl     String
+  bioFr     String
+  skills    String[]
+  active    Boolean     @default(true)
+  userId    String?     @unique
+  user      User?       @relation(fields: [userId], references: [id])
+  hours     WorkingHours[]
+  timeOff   TimeOff[]
+  bookings  Booking[]
+}
+
+// weekday: 0 = Sunday ... 6 = Saturday. Times are minutes from midnight (shop-local time).
+model WorkingHours {
+  id          String @id @default(cuid())
+  groomerId    String
+  groomer      Groomer @relation(fields: [groomerId], references: [id], onDelete: Cascade)
+  weekday     Int
+  startMin    Int
+  endMin      Int
+  breakStart  Int?
+  breakEnd    Int?
+
+  @@unique([groomerId, weekday])
+}
+
+model TimeOff {
+  id       String   @id @default(cuid())
+  groomerId String
+  groomer   Groomer   @relation(fields: [groomerId], references: [id], onDelete: Cascade)
+  startsAt DateTime
+  endsAt   DateTime
+  reason   String?
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  name      String
+  email     String
+  phone     String?
+  notes     String?
+  createdAt DateTime  @default(now())
+  bookings  Booking[]
+  pets      Pet[]
+
+  @@unique([email])
+}
+
+model Pet {
+  id          String    @id @default(cuid())
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  name        String
+  species     String // "dog" or "cat"
+  breed       String?
+  size        PetSize
+  ageRange    String? // "young" | "adult" | "senior"
+  temperament String? // short free text for the groomer, e.g. "nervous around dryers"
+  createdAt   DateTime  @default(now())
+  bookings    Booking[]
+
+  @@unique([customerId, name])
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  token       String        @unique
+  serviceId   String
+  service     Service       @relation(fields: [serviceId], references: [id])
+  groomerId    String
+  groomer      Groomer        @relation(fields: [groomerId], references: [id])
+  customerId  String
+  customer    Customer      @relation(fields: [customerId], references: [id])
+  petId       String
+  pet         Pet           @relation(fields: [petId], references: [id])
+  groomingNotes String?
+  startsAt    DateTime
+  endsAt      DateTime
+  priceCents  Int
+  status      BookingStatus @default(BOOKED)
+  locale      String        @default("en")
+  createdAt   DateTime      @default(now())
+  cancelledAt DateTime?
+
+  @@index([groomerId, startsAt, endsAt])
+  @@index([startsAt])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+}
