@@ -4,7 +4,7 @@
 
 ## Links
 - Repo: https://github.com/ArmanGrigoryan/petcare (branch `main`)
-- Live demo: PENDING
+- Live demo: https://petcare-ebon-chi.vercel.app (Vercel Hobby + Neon free Postgres, eu-central-1)
 - Demo logins (fake): `owner@petcare.demo` (owner), `femke@petcare.demo` (groomer), password `demo1234`
 
 ## Architecture
@@ -13,6 +13,7 @@ Built on the 02 BeautyDesk foundation (timed slots, skills, exclusion constraint
 ## Verified (actually run)
 - `npx vitest run`: 25 passed (slot logic, workflow rules, species skills for dog/cat services, cat groomer rejected for a dog service, dog rejected for a cat service, server size pricing 9500/3500 ignoring client price, overlap rejection, simultaneous-request race, history stays with the correct pet, cancel reopens, workflow incl. skip rejected and no cancel once grooming started).
 - Playwright e2e locally: 3 passed (owner creates customer with two pets, customer books the dog with only dog services/groomers shown, staff moves visit to ready for pickup, customer page follows, history on the dog and "No visits yet" on the cat; groomer blocked from owner pages; signed-out redirect; EN/NL/FR homepages).
+- Playwright e2e against the production URL: 3 passed.
 - `npm run build`, `npx tsc --noEmit`, `npx eslint src prisma e2e` clean; `node scripts/check-i18n.mjs` ok.
 
 ## Known limitations
