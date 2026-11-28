@@ -28,9 +28,9 @@ export default async function ServicesAdmin({ params }: PageProps<"/[lang]/admin
                 <p className="py-2">{pick(s, "name", lang)} <span className="text-sm text-muted">({s.requiredSkill === "dog" ? d.book.dog : d.book.cat})</span></p>
               </div>
               <div><label className="label" htmlFor={`dur-${s.id}`}>{t.duration}</label><input id={`dur-${s.id}`} name="durationMin" type="number" min={10} max={480} defaultValue={s.durationMin} className="field" /></div>
-              <div><label className="label" htmlFor={`ps-${s.id}`}>{t.priceSmall}</label><input id={`ps-${s.id}`} name="small" type="number" min={0} step="0.5" defaultValue={eur(s.priceSmallCents)} className="field" /></div>
-              <div><label className="label" htmlFor={`pm-${s.id}`}>{t.priceMedium}</label><input id={`pm-${s.id}`} name="medium" type="number" min={0} step="0.5" defaultValue={eur(s.priceMediumCents)} className="field" /></div>
-              <div><label className="label" htmlFor={`pl-${s.id}`}>{t.priceLarge}</label><input id={`pl-${s.id}`} name="large" type="number" min={0} step="0.5" defaultValue={eur(s.priceLargeCents)} className="field" /></div>
+              <div><label className="label" htmlFor={`ps-${s.id}`}>{t.priceSmall}</label><input id={`ps-${s.id}`} name="small" type="number" min={0} step="0.01" defaultValue={eur(s.priceSmallCents)} className="field" /></div>
+              <div><label className="label" htmlFor={`pm-${s.id}`}>{t.priceMedium}</label><input id={`pm-${s.id}`} name="medium" type="number" min={0} step="0.01" defaultValue={eur(s.priceMediumCents)} className="field" /></div>
+              <div><label className="label" htmlFor={`pl-${s.id}`}>{t.priceLarge}</label><input id={`pl-${s.id}`} name="large" type="number" min={0} step="0.01" defaultValue={eur(s.priceLargeCents)} className="field" /></div>
               <label className="flex min-h-[44px] items-center gap-2"><input type="checkbox" name="active" defaultChecked={s.active} className="size-5" /> {t.active}</label>
               <button className="btn">{t.save}</button>
             </form>
